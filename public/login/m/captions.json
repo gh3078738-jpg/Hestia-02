@@ -1,0 +1,67 @@
+{
+  "morador-reservas": {
+    "tag": "Morador · Reservas",
+    "title": "Escolha o espaço, o dia e o horário.",
+    "body": "A confirmação chega na hora, com aviso no seu celular."
+  },
+  "morador-encomendas": {
+    "tag": "Morador · Encomendas",
+    "title": "Avise a portaria e saiba quando chegar.",
+    "body": "Você é avisado assim que a encomenda é recebida."
+  },
+  "morador-avisos": {
+    "tag": "Morador · Avisos",
+    "title": "Os avisos do condomínio na palma da mão.",
+    "body": "Cada aviso novo chega como notificação."
+  },
+  "morador-veiculos": {
+    "tag": "Morador · Veículos",
+    "title": "Cadastre seus veículos em segundos.",
+    "body": "A portaria reconhece a placa na entrada."
+  },
+  "portaria-encomendas": {
+    "tag": "Portaria · Encomendas",
+    "title": "Receba e entregue encomendas sem papel.",
+    "body": "O morador é avisado na hora, e a retirada fica registrada."
+  },
+  "portaria-visitantes": {
+    "tag": "Portaria · Visitantes",
+    "title": "Confira quem está marcado e libere a entrada.",
+    "body": "Entradas e saídas ficam registradas."
+  },
+  "portaria-veiculos": {
+    "tag": "Portaria · Veículos",
+    "title": "Digite a placa e veja de quem é o veículo.",
+    "body": "Placa desconhecida? Trate como visitante."
+  },
+  "portaria-reservas": {
+    "tag": "Portaria · Reservas",
+    "title": "Saiba o que está reservado hoje.",
+    "body": "Veja o dia ou a semana, sem perguntar a ninguém."
+  },
+  "admin-moradores": {
+    "tag": "Administração · Moradores",
+    "title": "Quem entra é quem o condomínio cadastra.",
+    "body": "Ninguém cria conta sozinho: o acesso nasce aqui."
+  },
+  "admin-reservas": {
+    "tag": "Administração · Reservas",
+    "title": "Aprove ou recuse os pedidos de reserva.",
+    "body": "O morador é avisado da decisão na hora."
+  },
+  "admin-avisos": {
+    "tag": "Administração · Avisos",
+    "title": "Publique um aviso para todos de uma vez.",
+    "body": "Escolha a categoria e o aviso chega às notificações."
+  },
+  "admin-manutencao": {
+    "tag": "Administração · Manutenção",
+    "title": "Acompanhe cada chamado até o fim.",
+    "body": "Quando a situação muda, quem abriu é avisado."
+  },
+  "admin-auditoria": {
+    "tag": "Administração · Auditoria",
+    "title": "Tudo o que acontece fica registrado.",
+    "body": "Busque no histórico para saber quem fez o quê."
+  }
+}
