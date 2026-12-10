@@ -40,7 +40,7 @@ function readCookie(name: string): string | null {
 
 /** Fetch a fresh CSRF pair. Safe to call repeatedly. */
 export async function refreshCsrf(): Promise<string> {
-  const response = await fetch('/api/auth/csrf', { credentials: 'include' });
+  const response = await fetch('/api/auth/csrf', { credentials: 'include', cache: 'no-store' });
   if (!response.ok) {
     throw new ApiError(response.status, null);
   }

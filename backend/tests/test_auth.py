@@ -51,10 +51,18 @@ def test_login_me_and_logout(client):
     me = client.get("/api/auth/me")
     assert me.status_code == 200
     assert me.json()["user"]["email"] == "admin@test.local"
+    assert me.json()["csrf_token"] == body["csrf_token"]
 
     logout = mutate(client, "POST", "/api/auth/logout")
     assert logout.status_code == 200
     assert client.get("/api/auth/me").status_code == 401
+
+    fresh_csrf = client.get("/api/auth/csrf")
+    assert fresh_csrf.headers["cache-control"] == "no-store"
+    assert fresh_csrf.json()["csrf_token"] != body["csrf_token"]
+    second_login = login(client, "morador@test.local")
+    assert second_login.status_code == 200
+    assert second_login.json()["user"]["role"] == "RESIDENT"
 
 
 def test_invalid_credentials_are_generic(client):

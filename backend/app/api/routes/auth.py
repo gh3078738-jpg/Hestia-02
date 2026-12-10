@@ -37,6 +37,7 @@ def issue_csrf(request: Request, response: Response) -> CsrfResponse:
     The SPA calls this on boot so the first login request already has the
     double-submit pair.
     """
+    response.headers["Cache-Control"] = "no-store"
     token = request.cookies.get("hestia_csrf") or new_csrf_token()
     set_csrf_cookie(response, token)
     return CsrfResponse(csrf_token=token)
@@ -113,11 +114,13 @@ def logout(
 
 @router.get("/me", response_model=LoginResponse)
 def me(
+    request: Request,
     response: Response,
     user: User = Depends(get_current_user),
 ) -> LoginResponse:
-    """Return the current user plus a fresh CSRF token for the SPA."""
-    csrf_token = new_csrf_token()
+    """Return the current user and synchronize the SPA with the CSRF cookie."""
+    response.headers["Cache-Control"] = "no-store"
+    csrf_token = request.cookies.get("hestia_csrf") or new_csrf_token()
     set_csrf_cookie(response, csrf_token)
     return LoginResponse(user=serialize_session_user(user), csrf_token=csrf_token)
 

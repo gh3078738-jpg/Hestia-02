@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, createContext, useContext, useMemo } from 'react';
 
-import { ApiError, api, setCsrfToken } from '@/lib/api';
+import { ApiError, api, refreshCsrf, setCsrfToken } from '@/lib/api';
 import type { LoginResponse, SessionUser } from '@/types';
 
 interface LoginInput {
@@ -24,7 +24,10 @@ const SESSION_KEY = ['session'] as const;
 function useLoginMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: LoginInput) => api.post<LoginResponse>('/api/auth/login', input),
+    mutationFn: async (input: LoginInput) => {
+      await refreshCsrf();
+      return api.post<LoginResponse>('/api/auth/login', input);
+    },
     onSuccess: (data) => {
       setCsrfToken(data.csrf_token);
       queryClient.setQueryData(SESSION_KEY, data.user);
@@ -36,7 +39,8 @@ function useLogoutMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => api.post<{ message: string }>('/api/auth/logout'),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await queryClient.cancelQueries({ queryKey: SESSION_KEY });
       setCsrfToken(null);
       queryClient.setQueryData(SESSION_KEY, null);
       queryClient.removeQueries({ queryKey: ['dashboard'] });
@@ -49,9 +53,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const sessionQuery = useQuery({
     queryKey: SESSION_KEY,
-    queryFn: async (): Promise<SessionUser | null> => {
+    queryFn: async ({ signal }): Promise<SessionUser | null> => {
       try {
-        const data = await api.get<LoginResponse>('/api/auth/me');
+        const data = await api.get<LoginResponse>('/api/auth/me', signal);
         setCsrfToken(data.csrf_token);
         return data.user;
       } catch (error) {

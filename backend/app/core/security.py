@@ -106,5 +106,5 @@ def set_session_cookies(response: Response, token: str, csrf_token: str) -> None
 
 
 def clear_session_cookies(response: Response) -> None:
-    response.delete_cookie(SESSION_COOKIE, path="/")
-    response.delete_cookie(CSRF_COOKIE, path="/")
+    response.delete_cookie(SESSION_COOKIE, path="/", secure=settings.cookie_secure, httponly=True)
+    response.delete_cookie(CSRF_COOKIE, path="/", secure=settings.cookie_secure)
