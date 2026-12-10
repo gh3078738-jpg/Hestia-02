@@ -50,7 +50,7 @@ export async function refreshCsrf(): Promise<string> {
 }
 
 /** Allow the auth provider to sync the token after login/me responses. */
-export function setCsrfToken(token: string): void {
+export function setCsrfToken(token: string | null): void {
   csrfToken = token;
 }
 

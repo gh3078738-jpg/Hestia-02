@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_client_ip, get_current_user
 from app.core.enums import Role
 from app.core.errors import ApiError
-from app.db.models import Unit, UnitResident, User, Vehicle
+from app.db.models import Unit, User, Vehicle
 from app.db.session import get_db
 from app.schemas.common import MessageResponse, Page
 from app.schemas.operations import VehicleCreate, VehicleOut, VehicleUpdate
@@ -32,17 +32,12 @@ def _get_vehicle(db: Session, vehicle_id: str) -> Vehicle:
     return vehicle
 
 
-def _resident_can_use_unit(db: Session, user: User, unit_id: str) -> bool:
-    return (
-        db.scalar(
-            select(UnitResident.id).where(
-                UnitResident.unit_id == unit_id,
-                UnitResident.moved_out_at.is_(None),
-                UnitResident.resident.has(user_id=user.id),
-            )
-        )
-        is not None
-    )
+def _vehicle_conflict(db: Session, resident_id: str | None, vehicle_id: str | None) -> ApiError:
+    if resident_id and db.scalar(
+        select(Vehicle.id).where(Vehicle.resident_user_id == resident_id, Vehicle.id != vehicle_id)
+    ):
+        return ApiError(409, "resident_vehicle_limit", "Cada morador pode cadastrar apenas um veículo.")
+    return ApiError(409, "vehicle_exists", "Esta placa já está cadastrada nesta unidade.")
 
 
 def _staff_resident_unit(db: Session, resident_id: str):
@@ -66,15 +61,7 @@ def list_vehicles(
 ) -> Page[VehicleOut]:
     filters = []
     if user.role == Role.RESIDENT:
-        # A resident sees only vehicles parked in a unit they currently occupy.
-        filters.append(
-            Vehicle.unit_id.in_(
-                select(UnitResident.unit_id).where(
-                    UnitResident.moved_out_at.is_(None),
-                    UnitResident.resident.has(user_id=user.id),
-                )
-            )
-        )
+        filters.append(Vehicle.resident_user_id == user.id)
     elif unit_id:
         filters.append(Vehicle.unit_id == unit_id)
     if search:
@@ -108,19 +95,22 @@ def create_vehicle(
     db: Session = Depends(get_db),
 ) -> VehicleOut:
     if user.role == Role.RESIDENT:
-        unit = resident_primary_unit(db, user.id)
+        resident_id = user.id
+        unit = resident_primary_unit(db, resident_id)
         if unit.status != "ACTIVE":
             raise ApiError(404, "unit_not_found", "Unidade não encontrada ou inativa.")
     else:
         if not payload.resident_user_id:
             raise ApiError(422, "invalid_resident", "Selecione o morador responsável.")
-        unit = _staff_resident_unit(db, payload.resident_user_id)
+        resident_id = payload.resident_user_id
+        unit = _staff_resident_unit(db, resident_id)
     vehicle = Vehicle(
         plate=payload.plate,
         brand=payload.brand,
         model=payload.model,
         color=payload.color,
         unit_id=unit.id,
+        resident_user_id=resident_id,
     )
     db.add(vehicle)
     try:
@@ -137,7 +127,7 @@ def create_vehicle(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise ApiError(409, "vehicle_exists", "Esta placa já está cadastrada nesta unidade.") from None
+        raise _vehicle_conflict(db, resident_id, vehicle.id) from None
     return serialize_vehicle(_get_vehicle(db, vehicle.id))
 
 
@@ -150,8 +140,8 @@ def update_vehicle(
     db: Session = Depends(get_db),
 ) -> VehicleOut:
     vehicle = _get_vehicle(db, vehicle_id)
-    if user.role == Role.RESIDENT and not _resident_can_use_unit(db, user, vehicle.unit_id):
-        raise ApiError(403, "forbidden", "Você só pode editar veículos de suas unidades.")
+    if user.role == Role.RESIDENT and vehicle.resident_user_id != user.id:
+        raise ApiError(403, "forbidden", "Você só pode editar seu próprio veículo.")
 
     data = payload.model_dump(exclude_unset=True)
     resident_user_id = data.pop("resident_user_id", None)
@@ -159,6 +149,8 @@ def update_vehicle(
         if user.role == Role.RESIDENT:
             raise ApiError(403, "forbidden", "Você não pode transferir o veículo para outro morador.")
         vehicle.unit_id = _staff_resident_unit(db, resident_user_id).id
+        vehicle.resident_user_id = resident_user_id
+    owner_id = vehicle.resident_user_id
     for field, value in data.items():
         setattr(vehicle, field, value)
 
@@ -175,7 +167,7 @@ def update_vehicle(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise ApiError(409, "vehicle_exists", "Esta placa já está cadastrada nesta unidade.") from None
+        raise _vehicle_conflict(db, owner_id, vehicle_id) from None
     return serialize_vehicle(_get_vehicle(db, vehicle.id))
 
 
@@ -187,8 +179,8 @@ def delete_vehicle(
     db: Session = Depends(get_db),
 ) -> MessageResponse:
     vehicle = _get_vehicle(db, vehicle_id)
-    if user.role == Role.RESIDENT and not _resident_can_use_unit(db, user, vehicle.unit_id):
-        raise ApiError(403, "forbidden", "Você só pode remover veículos de suas unidades.")
+    if user.role == Role.RESIDENT and vehicle.resident_user_id != user.id:
+        raise ApiError(403, "forbidden", "Você só pode remover seu próprio veículo.")
     record_audit(
         db,
         actor=user,

@@ -212,9 +212,9 @@ def seed_demo(db: Session) -> bool:
 
     db.add_all(
         [
-            Vehicle(plate="BRA1A23", brand="Toyota", model="Corolla", color="Prata", unit_id=units["A101"].id),
-            Vehicle(plate="HST2B34", brand="Honda", model="Civic", color="Preto", unit_id=units["B101"].id),
-            Vehicle(plate="RJT3C45", brand="Jeep", model="Compass", color="Branco", unit_id=units["A102"].id),
+            Vehicle(plate="BRA1A23", brand="Toyota", model="Corolla", color="Prata", unit_id=units["A101"].id, resident_user_id=residents["ana@hestia.local"].id),
+            Vehicle(plate="HST2B34", brand="Honda", model="Civic", color="Preto", unit_id=units["B101"].id, resident_user_id=residents["mariana@hestia.local"].id),
+            Vehicle(plate="RJT3C45", brand="Jeep", model="Compass", color="Branco", unit_id=units["A102"].id, resident_user_id=residents["carlos@hestia.local"].id),
         ]
     )
 

@@ -37,8 +37,10 @@ function useLogoutMutation() {
   return useMutation({
     mutationFn: () => api.post<{ message: string }>('/api/auth/logout'),
     onSuccess: () => {
+      setCsrfToken(null);
       queryClient.setQueryData(SESSION_KEY, null);
       queryClient.removeQueries({ queryKey: ['dashboard'] });
+      queryClient.removeQueries({ queryKey: ['vehicles'] });
     },
   });
 }

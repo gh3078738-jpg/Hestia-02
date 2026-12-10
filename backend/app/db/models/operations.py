@@ -103,6 +103,7 @@ class Vehicle(Base, TimestampMixin):
     __table_args__ = (
         UniqueConstraint("plate", "unit_id", name="uq_vehicles_plate_unit"),
         Index("ix_vehicles_plate", "plate"),
+        UniqueConstraint("resident_user_id", name="uq_vehicles_resident"),
     )
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
@@ -111,5 +112,9 @@ class Vehicle(Base, TimestampMixin):
     model: Mapped[str | None] = mapped_column(String(100))
     color: Mapped[str | None] = mapped_column(String(60))
     unit_id: Mapped[str] = mapped_column(ForeignKey("units.id", ondelete="CASCADE"), nullable=False)
+
+    resident_user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL", name="fk_vehicles_resident_user")
+    )
 
     unit: Mapped[Unit] = relationship(back_populates="vehicles")

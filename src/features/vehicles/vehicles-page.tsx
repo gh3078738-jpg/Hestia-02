@@ -236,7 +236,7 @@ export function VehiclesPage() {
   const query = usePagedQuery<Vehicle>('vehicles', '/api/vehicles', {
     page,
     page_size: PAGE_SIZE,
-    search: debouncedSearch || undefined,
+    search: staff ? debouncedSearch || undefined : undefined,
     unit_id: staff ? unitId || undefined : undefined,
   });
 
@@ -328,30 +328,34 @@ export function VehiclesPage() {
         description={
           staff
             ? 'Veículos cadastrados por unidade, para consulta na portaria.'
-            : 'Os veículos das suas unidades.'
+            : 'Você pode cadastrar um veículo.'
         }
         actions={
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setFormOpen(true);
-            }}
-          >
-            <Plus className="size-4" /> Novo veículo
-          </Button>
+          (staff || query.data?.total === 0) && (
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setFormOpen(true);
+              }}
+            >
+              <Plus className="size-4" /> Novo veículo
+            </Button>
+          )
         }
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <SearchInput
-          value={search}
-          onChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-          placeholder="Buscar por placa, marca ou modelo…"
-          className="sm:w-96 sm:shrink-0"
-        />
+        {staff && (
+          <SearchInput
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+            placeholder="Buscar por placa, marca ou modelo…"
+            className="sm:w-96 sm:shrink-0"
+          />
+        )}
         {staff ? (
           <>
             <Select

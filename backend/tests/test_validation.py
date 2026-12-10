@@ -89,8 +89,9 @@ def test_resident_vehicle_uses_own_unit(client):
         assert own.status_code == 201, own.text
         assert own.json()["unit_label"].endswith("101")
 
-        duplicate = mutate(resident, "POST", "/api/vehicles", json={"plate": "ABC-1D23"})
+        duplicate = mutate(resident, "POST", "/api/vehicles", json={"plate": "XYZ9K87"})
         assert duplicate.status_code == 409
+        assert duplicate.json()["error"]["code"] == "resident_vehicle_limit"
 
         listing = resident.get("/api/vehicles")
         assert listing.status_code == 200
