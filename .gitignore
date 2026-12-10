@@ -1,0 +1,39 @@
+# JavaScript
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+backend/.venv/
+backend/*.egg-info/
+
+# Local secrets and data
+.env
+.env.*
+!.env.example
+ADMIN_PASSWORDS.txt
+RENDER-PREENCHER.txt
+backend/.env
+logins.txt
+backend/*.db
+backend/*.db-wal
+backend/*.db-shm
+backend/backups/
+
+# Generated screenshots and archives
+screenshots/
+playwright-report/
+*.zip
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+test-results/
